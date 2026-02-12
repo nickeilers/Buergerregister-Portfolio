@@ -1,0 +1,74 @@
+
+from src.buergerregister.models import Person
+from src.buergerregister.register import Buergerregister
+
+def print_menu():
+    print("\n--- Bürgerregister Light ---")
+    print("1. Neue Person anlegen")
+    print("2. Alle Personen auflisten")
+    print("3. Person suchen")
+    print("4. Beenden")
+
+def main():
+    register = Buergerregister()
+
+    while True:
+        print_menu()
+        wahl = input("Ihre Wahl: ")
+
+        if wahl == "1":
+            print("\n[Person anlegen]")
+            try:
+                v_name = input("Vorname: ").strip()
+                n_name = input("Nachname: ").strip()
+                ort = input("Wohnort: ").strip()
+                # Eingabe sicher in Zahl umwandeln
+                jahr_str = input("Geburtsjahr: ").strip()
+                jahr = int(jahr_str) if jahr_str.isdigit() else 0
+                
+                # Person-Objekt erstellen
+                neue_person = Person(
+                    vorname=v_name,
+                    nachname=n_name,
+                    geburtsjahr=jahr,
+                    wohnort=ort
+                )
+
+                # Logik aufrufen (End-to-End: Validierung & Speicherung passiert im Register)
+                erfolg, meldung = register.add(neue_person)
+                
+                if erfolg:
+                    print(f"✅ {meldung}")
+                else:
+                    print(f"❌ {meldung}")
+
+            except Exception as e:
+                print(f"Fehler bei der Eingabe: {e}")
+
+        elif wahl == "2":
+            print("\n[Liste aller Personen]")
+            personen = register.list()
+            if not personen:
+                print("Das Register ist leer.")
+            else:
+                print(f"{'Nachname':<15} {'Vorname':<15} {'Ort':<15} {'Jahr'}")
+                print("-" * 50)
+                for p in personen:
+                    print(f"{p.nachname:<15} {p.vorname:<15} {p.wohnort:<15} {p.geburtsjahr}")
+
+        elif wahl == "3":
+            such_name = input("Nachname gesucht: ").strip()
+            treffer = register.find(such_name)
+            print(f"{len(treffer)} Treffer gefunden.")
+            for p in treffer:
+                print(f"-> {p.vorname} {p.nachname} aus {p.wohnort}")
+
+        elif wahl == "4":
+            print("Programm beendet.")
+            sys.exit()
+        
+        else:
+            print("Ungültige Eingabe.")
+
+if __name__ == "__main__":
+    main()
